@@ -156,7 +156,7 @@ for ASAHI_PACKAGE in "${SPEC_PACKAGES[@]}"; do
 
         # Seems the Fedora rpmspec tool uses some other macros, which the Arch rpmspec can not handle or has not installed
         # "error: line 118: Tag takes single token only: Release:        1 -b 4"
-        sed -i -E 's/autorelease -b 4/autorelease/g' "${SPEC_FILE_DEST_TMPL}.tmp"
+        sed -i -E 's/autorelease -b [0-9]+/autorelease/g' "${SPEC_FILE_DEST_TMPL}.tmp"
 
         # We force with_asahi_minimal, no matter which architecture we are on. This also will set "with_asahi 1".
         # BTW: It seems Fedora devs build the asahi mesa packages with `-D"with_asahi_minimal 0" -D"with_asahi 1"`,

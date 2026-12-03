@@ -1,36 +1,45 @@
 # Open replacement firmware for the Apple Video Decoder (AVD).
 #
 # The firmware is built for AVD's Cortex-M3, so the resulting package is
-# independent of the architecture of the machine that builds it.  Version 0.1
-# ships every firmware variant currently requested by the downstream
-# apple-avd kernel driver.
+# independent of the architecture of the machine that builds it.
 
 pkgname=avd-fw
-pkgver=0.1
+pkgver=0.2
 pkgrel=1
 pkgdesc='Open replacement firmware for the Apple Video Decoder (AVD) on Apple Silicon'
 arch=('any')
 url='https://github.com/AsahiLinux/avd-fw'
 license=('MIT')
-makedepends=('meson' 'clang' 'llvm')
+makedepends=('meson' 'clang' 'lld' 'llvm')
 
 # makepkg's host CFLAGS and LDFLAGS are not valid for this bare-metal
 # Cortex-M3 build.  The installed files are raw firmware images and must not be
 # processed by makepkg's host strip/debug machinery.
 options=('!strip' '!debug' '!buildflags' '!lto')
 
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('2e131244275cb15c94243e41eec8a2a665ec895cfe3a818181549db991e62c67')
+# The release tarball carries the version information the build otherwise
+# takes from git.
+#
+# Fedora carries three patches that also put the config at the end of the
+# image, for asahi kernels up to 7.2.x, which read it there (7.3 reads it at
+# 0x400).  Those kernels fall back to all codecs of the variant when it is
+# missing, and this package builds all codecs, so the result is the same
+# without them.
+source=("$url/releases/download/v$pkgver/$pkgname-v$pkgver.tar.xz")
+sha256sums=('668dd16aee983f111644925a6cccc25ab5dd5107c25d6fd77e05795ae559ef91')
 
 build() {
-  # llvm.ini selects clang's arm-none-eabi target and forces libdir=lib.  The
-  # latter makes the v0.1 Meson rules install below /usr/lib/firmware/apple.
+  # llvm.ini selects clang's arm-none-eabi target but not a linker; GNU ld of
+  # the build host cannot link ARM, so use lld.  0.2 builds only the
+  # patent-free codecs (AV1, VP9) by default; build all of them, as 0.1 did.
   meson setup \
-    --cross-file "$pkgname-$pkgver/llvm.ini" \
+    --cross-file "$pkgname-v$pkgver/llvm.ini" \
     --prefix=/usr \
     -Doptimization=2 \
     -Ddebug=false \
-    "$pkgname-$pkgver" build
+    -Dc_link_args=-fuse-ld=lld \
+    -Dvideo-codecs=all \
+    "$pkgname-v$pkgver" build
 
   meson compile -C build
 }
@@ -41,6 +50,6 @@ package() {
   # Meson installs custom_target outputs as executable files by default.
   chmod 644 "$pkgdir"/usr/lib/firmware/apple/*.bin
 
-  install -Dm644 "$pkgname-$pkgver/LICENSE" \
+  install -Dm644 "$pkgname-v$pkgver/LICENSE" \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

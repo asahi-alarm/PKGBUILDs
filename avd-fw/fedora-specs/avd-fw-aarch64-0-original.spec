@@ -5,12 +5,16 @@
 %global build_ldflags %{nil}
 
 Name:     avd-fw
-Version:  0.1
-Release:  %autorelease
+Version:  0.2
+Release:  %autorelease -b 1
 Summary:  Firmware for Apple/Asahi AVD video decoder V4L2 driver
 License:  MIT
 URL:      https://github.com/AsahiLinux/avd-fw
-Source:   https://github.com/AsahiLinux/avd-fw/archive/v%{version}/avd-fw-%{version}.tar.gz
+Source:   https://github.com/AsahiLinux/avd-fw/releases/download/v%{version}/avd-fw-v%{version}.tar.xz
+
+Patch1:   0001-build-factor-out-objcopy_cmd.patch
+Patch2:   0002-build-use-int-as-type-for-pad-value.patch
+Patch3:   0003-compat-Provide-the-config-at-the-end-of-the-firmware.patch
 
 BuildRequires:  meson >= 1.3.0
 BuildRequires:  arm-none-eabi-gcc-cs
@@ -26,13 +30,12 @@ is only in the downstream kernel and the firmware can't yet submitted to
 linux-firmware.
 
 %prep
-%autosetup -N -n %{name}-%{version}
+%autosetup -p1 -n %{name}-v%{version}
 
 %build
 %meson \
-  --libdir=lib \
-  -Dfirmwaredir=firmware/updates \
   --cross-file=./arm-none-eabi-gcc.ini \
+  -Dvideo-codecs=all_free \
   %{nil}
 %meson_build
 
@@ -40,7 +43,7 @@ linux-firmware.
 %meson_install
 
 %files
-%{_prefix}/lib/firmware/updates/apple
+%{_prefix}/lib/firmware/apple
 
 %changelog
 %autochangelog
