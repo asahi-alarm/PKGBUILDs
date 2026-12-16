@@ -29,7 +29,7 @@ muvm                           0.7.0-1                        0.7.0-1
 speakersafetyd                 2.0.1-1                        2.0.1-1                       
 startup-disk                   0.1.7-3                        0.1.7-1                       
 steam                          0-14                           20241231-4                    
-tiny-dfr                       0.3.7-5                        0.3.7-1                       
+tiny-dfr                       0.3.8-1                        0.3.7-1                       
 triforce-lv2                   /                              0.3.2-1                       
 uboot-asahi                    1:2026.07-101                  2026.07.asahi2-1              
 widevine                       /                              4.10.2891.0-1                 
