@@ -64,7 +64,6 @@ declare -A PACKAGES=(
     ["uboot-asahi"]="copr+u-boot/uboot-tools.git,uboot-tools.spec|aarch64"
     #["widevine"]=""
     ["fex-emu-rootfs-arch"]="fsrc+rpms/fex-emu-rootfs-fedora,fex-emu-rootfs-fedora.spec|aarch64"
-    ["wpa_supplicant"]="fsrc+rpms/wpa_supplicant,wpa_supplicant.spec|aarch64"
 )
 
 # avd-fw is noarch and its COPR dist-git has only a master branch.
