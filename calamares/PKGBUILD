@@ -26,10 +26,13 @@ makedepends=(
   'qt6-translations'
 )
 
-_pkgsrc="$_pkgname"
+_pkgsrc="$_pkgname-$pkgver"
 _pkgext="tar.gz"
-source=("$_pkgname-$pkgver.$_pkgext"::"$url/archive/v$pkgver.$_pkgext")
-sha256sums=('7b8d0ee09645ad9d625baaebe0ba9ffd5baedbe92153347fd4d0a003a2d7639c')
+# the signed release tarball: Codeberg regenerates /archive/ tarballs, which changes their checksum
+source=("$url/releases/download/v$pkgver/$_pkgname-$pkgver.$_pkgext"{,.asc})
+sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc'
+            'SKIP')
+validpgpkeys=('00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6') # Adriaan de Groot <groot@kde.org>
 
 build() {
   local _skip_modules=(
