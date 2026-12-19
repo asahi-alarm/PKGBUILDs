@@ -2,7 +2,7 @@
 # Maintainer: Jos Dehaes <jos.dehaes@gmail.com>
 # Maintainer: Matthias Kurz <m.kurz@irregular.at>
 
-_rcver=7.3.7
+_rcver=7.3.9
 #_rcrel=3
 _asahirel=1
 pkgrel=1
@@ -28,10 +28,10 @@ source=(
   https://github.com/AsahiLinux/linux/archive/${_commit_id}.tar.gz
   config         # the main kernel config file
 )
-sha256sums=('122116aedf48c0b95be67840fac6267ec496afbdc87deabe34016fb68295b093'
-            '2988deaf0dfe515cbbd0794dac8cb42a5a37141733181942c523ac15ef53376a')
-b2sums=('921e59d7ebef1a20cca348d62fc0bd317bf72637f1d4a18df1fbe5d2a031ea8edcb7cf883ec44debda08b4ace1675e7d395f84f3075e49ffd008548446f75529'
-        'ae236cffc30dec270aaa88b6f9f1b2f15ed8ccd5bfbe56a6ec203b4ede53bdee03796f80349fc0635c523991f218af5e119654850e719c0e624569f16586d113')
+sha256sums=('57c48e16ec63017a3223c61c85ace2240ded335e48c9206d66430b4b33cc4d64'
+            '6ba41fa23151f546b6f063fec8cb63077f6e86218b662ba8131d68c7df858360')
+b2sums=('fc5eb856a0937a5471b5244c0892e9edc11186523571170a2289df22d5c792c8f70061e0cdcbe79d62e37056f1595dd69901a5d5747d5c183867e9579ea64a77'
+        '4a9f638e2c8df33fadeb24f02791cafe6870a08ce53de351bf21be1c5d1d792bc9021be4aca50e8ff9d1825fd25078ec73ead7d8fbc9a4172e7b0c302256f2d4')
 export KBUILD_BUILD_HOST=archlinux
 export KBUILD_BUILD_USER=$pkgbase
 export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
