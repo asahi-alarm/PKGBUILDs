@@ -6,8 +6,8 @@ highmem=1
 pkgbase=mesa
 pkgname=(mesa-fex-emu-overlay-x86_64 mesa-fex-emu-overlay-i386 mesa-dummy)
 pkgdesc="Mesa builds for the x86 FEX-Emu overlays"
-pkgver=26.2.3
-pkgrel=2
+pkgver=26.3.3
+pkgrel=1
 # x86 only: the native aarch64 mesa package now comes from [extra] (ALARM).
 # This PKGBUILD only produces the FEX-Emu overlays (x86_64 + i386) and the
 # mesa-dummy package used inside the x86_64 FEX rootfs, so it must be built
@@ -32,7 +32,7 @@ source=(
   https://archive.mesa3d.org/mesa-$pkgver.tar.xz
   Mesa-MLAA-License-Clarification-Email.txt
 )
-sha512sums=('ec621735ae4679762ea27b979a5314c7aecfdd4165afea19c8c55f933d79b40f01fa041a95874fc4347e732ac565786d9b616a9aa8856a422204d9ecc9a12ec4'
+sha512sums=('cdf57f90f9bec7e9d6480cbce6f449652916c48ff5279cea79ebda1c0e373f5e83044c73fe54555ef36e4a5bfa37ba8864b91726e10d3005a30003c7b6b7760d'
             'ecdabad21a86f04d51ba709a90fbeccb3004c6e8af3546edc530dcb4727787ed5d6a63043b6ab50b4c0a46de0894b6f3c594101b4d25f7831dee9f33fd2a7e31')
 
 prepare() {
@@ -60,7 +60,7 @@ meson_build() {
     -Dteflon=$TEFLON \
     -Dgallium-rusticl=true \
     -Dvulkan-drivers=swrast,virtio,asahi \
-    -Dvulkan-layers=device-select,anti-lag \
+    -Dvulkan-layers=device-select \
     -Dgles1=enabled \
     -Dgles2=enabled \
     -Dopengl=true \
@@ -162,14 +162,12 @@ create_overlay() {
 
   install -Dpm0755 -s -t "fexov/usr/$LIBDIR/" \
     fakeinstall/usr/$LIBDIR/libvulkan_asahi.so \
-    fakeinstall/usr/$LIBDIR/libVkLayer_MESA_device_select.so \
-    fakeinstall/usr/$LIBDIR/libVkLayer_MESA_anti_lag.so
+    fakeinstall/usr/$LIBDIR/libVkLayer_MESA_device_select.so
 
   install -Dpm0644 -t "fexov/usr/share/vulkan/ovl_icd.d/" \
     fakeinstall/usr/share/vulkan/icd.d/asahi_icd.*.json
   install -Dpm0644 -t "fexov/usr/share/vulkan/implicit_layer.d/" \
-    fakeinstall/usr/share/vulkan/implicit_layer.d/VkLayer_MESA_device_select.json \
-    fakeinstall/usr/share/vulkan/implicit_layer.d/VkLayer_MESA_anti_lag.json
+    fakeinstall/usr/share/vulkan/implicit_layer.d/VkLayer_MESA_device_select.json
   ln -s ovl_icd.d "fexov/usr/share/vulkan/icd.d"
 
   install -Dpm0755 -s -t "fexov/usr/$LIBDIR/" \
