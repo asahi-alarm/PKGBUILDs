@@ -1,0 +1,18 @@
+diff --git a/crates/muvm/src/guest/bin/muvm-guest.rs b/crates/muvm/src/guest/bin/muvm-guest.rs
+index eeba224..5d4f782 100644
+--- a/crates/muvm/src/guest/bin/muvm-guest.rs
++++ b/crates/muvm/src/guest/bin/muvm-guest.rs
+@@ -123,6 +123,13 @@ fn main() -> Result<ExitCode> {
+ 
+     configure_network()?;
+ 
++    // Emulated programs can reserve far more memory than the VM has. With the
++    // default heuristic the kernel then refuses to fork them, so Steam can't
++    // start games.
++    if let Err(err) = fs::write("/proc/sys/vm/overcommit_memory", "1") {
++        eprintln!("Failed to enable memory overcommit: {err}");
++    }
++
+     let run_path = match setup_user(Uid::from(options.uid), Gid::from(options.gid)) {
+         Ok(p) => p,
+         Err(err) => return Err(err).context("Failed to set up user, bailing out"),
