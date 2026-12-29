@@ -3,12 +3,13 @@
 
 pkgname=muvm
 pkgver=0.7.0
-pkgrel=1
+pkgrel=2
 pkgdesc='run programs from your system in a microVM'
 arch=('aarch64')
 url='https://github.com/AsahiLinux/muvm'
 makedepends=('rustup')
-depends=('libkrun' 'socat' 'passt')
+# muvm doesn't support libkrun 2 yet: https://github.com/AsahiLinux/muvm/issues/259
+depends=('libkrun1' 'socat' 'passt')
 source=(
   "${pkgname}-${pkgver}.tar.gz::https://github.com/AsahiLinux/muvm/archive/refs/tags/${pkgname}-${pkgver}.tar.gz"
   LICENSE
