@@ -5,7 +5,7 @@
 _rcver=7.3.9
 #_rcrel=3
 _asahirel=1
-pkgrel=2
+pkgrel=3
 
 _m1n1_version=1.9.9
 
@@ -29,9 +29,9 @@ source=(
   config         # the main kernel config file
 )
 sha256sums=('57c48e16ec63017a3223c61c85ace2240ded335e48c9206d66430b4b33cc4d64'
-            '6ba41fa23151f546b6f063fec8cb63077f6e86218b662ba8131d68c7df858360')
+            'e9843b24926a1820c816e68923141d3201b36618b5b727adf05bfc4aa619bac6')
 b2sums=('fc5eb856a0937a5471b5244c0892e9edc11186523571170a2289df22d5c792c8f70061e0cdcbe79d62e37056f1595dd69901a5d5747d5c183867e9579ea64a77'
-        '4a9f638e2c8df33fadeb24f02791cafe6870a08ce53de351bf21be1c5d1d792bc9021be4aca50e8ff9d1825fd25078ec73ead7d8fbc9a4172e7b0c302256f2d4')
+        '2861d6011b6c23637850e4dabc3f47c3217d0bc7416c8021f920eee7fd14f8b488e2e425f09e9fec57e54dd36c4db0a3d45a1124a91434f765a301e42a374a7c')
 export KBUILD_BUILD_HOST=archlinux
 export KBUILD_BUILD_USER=$pkgbase
 export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
