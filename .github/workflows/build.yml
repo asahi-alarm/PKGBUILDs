@@ -25,6 +25,8 @@ jobs:
           else
             CHANGED=$(git show --name-only --pretty="" HEAD | grep PKGBUILD | sed 's!/PKGBUILD!!' | xargs)
           fi
+          # Pasted names can contain invisible characters
+          CHANGED=$(printf '%s' "$CHANGED" | LC_ALL=C tr -c 'A-Za-z0-9@._+-' ' ' | xargs)
           echo "changed=$CHANGED"
           echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
   mesa:
