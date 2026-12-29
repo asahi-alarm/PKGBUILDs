@@ -1,0 +1,172 @@
+diff --git a/crates/muvm/src/guest/x11.rs b/crates/muvm/src/guest/x11.rs
+index 45d1777..b29b889 100644
+--- a/crates/muvm/src/guest/x11.rs
++++ b/crates/muvm/src/guest/x11.rs
+@@ -7,8 +7,73 @@ use std::{env, thread};
+ use anyhow::{anyhow, Context, Result};
+ use byteorder::{BigEndian, ReadBytesExt, WriteBytesExt};
+ 
++use rustix::system::uname;
++
+ use crate::guest::bridge::x11::start_x11bridge;
+ 
++// Address families from X11/Xauth.h
++const FAMILY_LOCAL: u16 = 256;
++const FAMILY_WILD: u16 = 65535;
++
++struct XauthEntry {
++    family: u16,
++    addr: Vec<u8>,
++    display: Vec<u8>,
++    name: Vec<u8>,
++    data: Vec<u8>,
++}
++
++impl XauthEntry {
++    fn write_as_wildcard(&self, wtr: &mut impl Write, display: &[u8]) -> Result<()> {
++        wtr.write_u16::<BigEndian>(FAMILY_WILD)?;
++        for field in [&self.addr, display, &self.name, &self.data] {
++            wtr.write_u16::<BigEndian>(field.len().try_into()?)?;
++            wtr.write_all(field)?;
++        }
++        Ok(())
++    }
++}
++
++fn read_xauth_field(rdr: &mut impl Read) -> Result<Vec<u8>> {
++    let mut field = vec![0u8; rdr.read_u16::<BigEndian>()? as usize];
++    rdr.read_exact(&mut field)?;
++    Ok(field)
++}
++
++fn read_xauth_entries(rdr: &mut impl Read) -> Result<Vec<XauthEntry>> {
++    let mut entries = Vec::new();
++    while let Ok(family) = rdr.read_u16::<BigEndian>() {
++        entries.push(XauthEntry {
++            family,
++            addr: read_xauth_field(rdr)?,
++            display: read_xauth_field(rdr)?,
++            name: read_xauth_field(rdr)?,
++            data: read_xauth_field(rdr)?,
++        });
++    }
++    Ok(entries)
++}
++
++/// Prefers the wildcard entry. Some display managers, like LightDM, only store
++/// an entry for the hostname, so fall back to that one.
++fn find_xauth_entry<'a>(
++    entries: &'a [XauthEntry],
++    display: &[u8],
++    hostname: &[u8],
++) -> Option<&'a XauthEntry> {
++    let matches_display = |e: &&XauthEntry| e.display.is_empty() || e.display == display;
++    entries
++        .iter()
++        .filter(matches_display)
++        .find(|e| e.family == FAMILY_WILD)
++        .or_else(|| {
++            entries
++                .iter()
++                .filter(matches_display)
++                .find(|e| e.family == FAMILY_LOCAL && e.addr == hostname)
++        })
++}
++
+ pub fn setup_x11_forwarding<P>(run_path: P, host_display: &str) -> Result<()>
+ where
+     P: AsRef<Path>,
+@@ -35,43 +100,13 @@ where
+             .open(&dst_path)
+             .context("Failed to create `xauth`")?;
+ 
+-        while let Ok(family) = rdr.read_u16::<BigEndian>() {
+-            let mut addr = vec![0u8; rdr.read_u16::<BigEndian>()? as usize];
+-            rdr.read_exact(&mut addr)?;
+-
+-            let mut display = vec![0u8; rdr.read_u16::<BigEndian>()? as usize];
+-            rdr.read_exact(&mut display)?;
+-
+-            let mut name = vec![0u8; rdr.read_u16::<BigEndian>()? as usize];
+-            rdr.read_exact(&mut name)?;
+-
+-            let mut data = vec![0u8; rdr.read_u16::<BigEndian>()? as usize];
+-            rdr.read_exact(&mut data)?;
+-
+-            // Only copy the wildcard entry
+-            if family != 0xffff {
+-                continue;
+-            }
+-
+-            // Check for the correct host display
+-            if !display.is_empty() && display != host_display.as_bytes() {
+-                continue;
+-            }
+-
++        let entries = read_xauth_entries(&mut rdr)?;
++        // The guest uses the hostname of the host
++        let uname = uname();
++        let hostname = uname.nodename().to_bytes();
++        if let Some(entry) = find_xauth_entry(&entries, host_display.as_bytes(), hostname) {
+             // Always use display number 1
+-            let display = b"1";
+-
+-            wtr.write_u16::<BigEndian>(family)?;
+-            wtr.write_u16::<BigEndian>(addr.len().try_into()?)?;
+-            wtr.write_all(&addr)?;
+-            wtr.write_u16::<BigEndian>(display.len().try_into()?)?;
+-            wtr.write_all(display)?;
+-            wtr.write_u16::<BigEndian>(name.len().try_into()?)?;
+-            wtr.write_all(&name)?;
+-            wtr.write_u16::<BigEndian>(data.len().try_into()?)?;
+-            wtr.write_all(&data)?;
+-
+-            break;
++            entry.write_as_wildcard(&mut wtr, b"1")?;
+         }
+ 
+         // SAFETY: Safe if and only if `muvm-guest` program is not multithreaded.
+@@ -86,3 +121,43 @@ where
+ 
+     Ok(())
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    // Written by xauth 1.1.5 for `eiger/unix:0` and `alarm/unix:0`
++    const LIGHTDM: &[u8] =
++        b"\x01\x00\x00\x05alarm\x00\x010\x00\x12MIT-MAGIC-COOKIE-1\x00\x02\x11\x11\
++        \x01\x00\x00\x05eiger\x00\x010\x00\x12MIT-MAGIC-COOKIE-1\x00\x02\x22\x22";
++    const WILD: &[u8] = b"\xff\xff\x00\x05eiger\x00\x00\x00\x12MIT-MAGIC-COOKIE-1\x00\x02\x33\x33";
++
++    fn cookie(file: &[u8], display: &[u8], hostname: &[u8]) -> Option<Vec<u8>> {
++        let entries = read_xauth_entries(&mut &file[..]).unwrap();
++        find_xauth_entry(&entries, display, hostname).map(|e| e.data.clone())
++    }
++
++    #[test]
++    fn local_entry_needs_matching_host_and_display() {
++        assert_eq!(cookie(LIGHTDM, b"0", b"eiger"), Some(vec![0x22, 0x22]));
++        assert_eq!(cookie(LIGHTDM, b"0", b"other"), None);
++        assert_eq!(cookie(LIGHTDM, b"2", b"eiger"), None);
++    }
++
++    #[test]
++    fn wildcard_entry_is_preferred() {
++        let file = [LIGHTDM, WILD].concat();
++        assert_eq!(cookie(&file, b"0", b"eiger"), Some(vec![0x33, 0x33]));
++    }
++
++    #[test]
++    fn written_entry_is_a_wildcard_for_the_new_display() {
++        let entries = read_xauth_entries(&mut &LIGHTDM[..]).unwrap();
++        let mut out = Vec::new();
++        entries[1].write_as_wildcard(&mut out, b"1").unwrap();
++        assert_eq!(
++            out,
++            b"\xff\xff\x00\x05eiger\x00\x011\x00\x12MIT-MAGIC-COOKIE-1\x00\x02\x22\x22"
++        );
++    }
++}

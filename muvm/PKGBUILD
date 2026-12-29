@@ -13,9 +13,17 @@ depends=('libkrun1' 'socat' 'passt')
 source=(
   "${pkgname}-${pkgver}.tar.gz::https://github.com/AsahiLinux/muvm/archive/refs/tags/${pkgname}-${pkgver}.tar.gz"
   LICENSE
+  x11-accept-local-xauth-entry.patch
 )
 sha256sums=('3cf9ffe550a01ed6438d1f0a4ab31a5b98af4855655f603f71a84d57e7913c3f'
-            'bd61ba908048f45e22a02784e3c9bd595307d8a3d838346dab9ca4a1b1217b93')
+            'bd61ba908048f45e22a02784e3c9bd595307d8a3d838346dab9ca4a1b1217b93'
+            '8ca1e44995d4c03c2262d56e28203145021e73336a6d19b681ef91660f91bfc1')
+
+prepare() {
+  cd "${srcdir}/${pkgname}-${pkgname}-${pkgver}"
+  # LightDM only stores an X login for the hostname, which muvm ignores
+  patch -Np1 -i ../x11-accept-local-xauth-entry.patch
+}
 
 build() {
   cd "${srcdir}/${pkgname}-${pkgname}-${pkgver}"
