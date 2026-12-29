@@ -117,7 +117,8 @@ def launch_steam(path):
 
     # Launch steam
     steam_arg_string = ' '.join(STEAM_ARGS)
-    steam = muvm(["FEXBash", "-c", f'{path}/steam-launcher/bin_steam.sh {steam_arg_string}'])
+    # The Steam client needs a D-Bus session bus, which the VM doesn't have
+    steam = muvm(["dbus-run-session", "--", "FEXBash", "-c", f'{path}/steam-launcher/bin_steam.sh {steam_arg_string}'])
     while True:
         if not steam.isalive():
             aborting = True
