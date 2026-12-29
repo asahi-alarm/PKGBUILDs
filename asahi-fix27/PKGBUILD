@@ -3,12 +3,12 @@
 
 pkgname=asahi-fix27
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Fix the APFS bootability flag for macOS 27 compatibility'
 arch=('aarch64')
 url='https://github.com/AsahiLinux/asahi-fix27'
 license=('GPL-2.0-only AND MIT AND (Apache-2.0 OR MIT)')
-depends=('glibc' 'gcc-libs' 'systemd')
+depends=('glibc' 'libgcc' 'systemd')
 makedepends=('rustup' 'cargo-license')
 install=asahi-fix27.install
 source=(
