@@ -4,7 +4,7 @@
 # independent of the architecture of the machine that builds it.
 
 pkgname=avd-fw
-pkgver=0.2
+pkgver=0.2.1
 pkgrel=1
 pkgdesc='Open replacement firmware for the Apple Video Decoder (AVD) on Apple Silicon'
 arch=('any')
@@ -26,7 +26,7 @@ options=('!strip' '!debug' '!buildflags' '!lto')
 # missing, and this package builds all codecs, so the result is the same
 # without them.
 source=("$url/releases/download/v$pkgver/$pkgname-v$pkgver.tar.xz")
-sha256sums=('668dd16aee983f111644925a6cccc25ab5dd5107c25d6fd77e05795ae559ef91')
+sha256sums=('e4e3e31af337f4c95fd2b08495da39973d59fc234b491f32fbfbd86954148ca5')
 
 build() {
   # llvm.ini selects clang's arm-none-eabi target but not a linker; GNU ld of
